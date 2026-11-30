@@ -1,7 +1,8 @@
 /* Original visual treatment inspired by songgift.co's photographic gift scenes. */
 .gifting-image { display: block; width: 100%; height: 100%; object-fit: cover; }
 .gift-hero { position: relative; isolation: isolate; display: flex; align-items: center; min-height: 650px; padding: 80px max(32px, calc((100vw - 1240px) / 2)); overflow: hidden; color: white; background: #33271f; }
-.gift-hero > .gifting-image { position: absolute; inset: 0; z-index: -2; object-position: 74% 0% !important; }
+.gift-hero > .gifting-picture { position: absolute; inset: 0; z-index: -2; }
+.gift-hero .gifting-image { object-position: 74% 0% !important; }
 .gift-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #2211093d 0%, #2211091a 46%, transparent 74%); }
 .gift-hero-copy { width: min(650px, 57%); }
 .gift-hero .eyebrow { color: #fff0df; font-size: 12px; line-height: 1.6; text-shadow: 0 1px 3px #22110980; }
@@ -50,17 +51,18 @@
   .occasion-photo-card { min-height: 310px; }
 }
 @media(max-width: 600px) {
-  .gift-hero { display: block; min-height: 710px; padding: 240px 20px 36px; }
-  .gift-hero > .gifting-image { height: 390px; object-position: 100% 0% !important; mask-image: linear-gradient(#000 0%, #000 55%, transparent 100%); }
+  .gift-hero { display: block; min-height: 0; padding: 205px 20px 32px; }
+  .gift-hero > .gifting-picture { height: 340px; mask-image: linear-gradient(#000 0%, #000 58%, transparent 100%); }
+  .gift-hero .gifting-image { object-position: 65% 0% !important; }
   .gift-hero-copy { width: 100%; }
   .gift-hero h1 { max-width: 440px; font-size: clamp(36px, 10.1vw, 48px); }
   .gift-hero .eyebrow { margin-bottom: 14px; font-size: 10px; }
-  .gift-hero-description { margin-top: 18px; font-size: 15px; line-height: 1.65; }
-  .gift-hero-actions { gap: 10px; margin-top: 24px; }
+  .gift-hero-description { margin-top: 12px; font-size: 14px; line-height: 1.55; }
+  .gift-hero-actions { gap: 8px; margin-top: 16px; }
   .gift-hero .primary-button, .gift-hero-secondary { padding-left: 18px; padding-right: 18px; font-size: 13px; }
   .gift-hero-note { font-size: 11px; }
   .occasion-photo-card { min-height: 330px; }
   .occasion-scene { height: 340px; }
   .sample-artwork { height: 200px; }
 }
-@media(max-width: 350px) { .gift-hero-actions > a { width: 100%; }.gift-hero { padding-top: 210px; } }
+@media(max-width: 350px) { .gift-hero-actions > a { width: 100%; }.gift-hero { padding-top: 176px; }.gift-hero > .gifting-picture { height: 300px; } }

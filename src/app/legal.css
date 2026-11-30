@@ -54,6 +54,16 @@
 .song-price p, .song-price li { color: var(--muted); font-size: 14px; line-height: 1.8; }
 .song-price ul { margin: 0 0 22px; padding-left: 22px; }
 .song-price li + li { margin-top: 10px; }
+.pricing-hero { max-width: 760px; margin-bottom: 28px; }
+.pricing-hero .customer-title { letter-spacing: -.035em; }
+.pricing-hero .customer-intro { margin: 12px 0 18px; }
+.pricing-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.pricing-hero .pricing-detail { margin: 12px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+@media (max-width: 600px) {
+  .pricing-hero .customer-title { font-size: clamp(28px, 8vw, 38px); }
+  .pricing-hero .customer-intro { font-size: 15px; }
+  .pricing-hero .pricing-detail { font-size: 13px; }
+}
 .support-shell .customer-card ol { padding-left: 24px; color: var(--muted); line-height: 1.8; }
 .support-shell .customer-card ol li + li { margin-top: 10px; }
 .report-reference { overflow-wrap: anywhere; }

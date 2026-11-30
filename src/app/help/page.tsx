@@ -45,7 +45,7 @@ export default function HelpPage() {
   ];
 
   return <SupportShell>
-    <p className="section-kicker">Good to know</p><h1 className="customer-title">Here to help.</h1>
+    <h1 className="customer-title">Help with creating and gifting your song</h1>
     <p className="customer-intro">Start with a story, understand your preview and payment, or find help with a finished song. Choose a topic below. For an existing order, keep its reference handy so we can check the right recording.</p>
     <div className="draft-actions"><Link className="text-link" href="/my-songs">My Songs</Link><Link className="text-link" href="/account/payments">Payment history</Link><Link className="text-link" href="/contact">Contact support</Link></div>
     <nav className="help-topics" aria-label="Help topics">{sections.map(section => <a className="text-link" key={section.id} href={"#" + section.id}>{section.title}</a>)}</nav>

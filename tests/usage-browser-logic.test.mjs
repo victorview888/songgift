@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import { dirname, resolve } from "node:path";
 import test from "node:test";
 import ts from "typescript";
 function browser({ dnt = false, gpc = false } = {}) {
@@ -40,7 +41,11 @@ function browser({ dnt = false, gpc = false } = {}) {
       setItem: (k, v) => storage.set(k, String(v)),
       removeItem: (k) => storage.delete(k),
     },
-    window: { location, dispatchEvent() {} },
+    window: { location, dispatchEvent() {}, sessionStorage: {
+      getItem: (k) => storage.get(k) || null,
+      setItem: (k, v) => storage.set(k, String(v)),
+      removeItem: (k) => storage.delete(k),
+    } },
     fetch: async (url, init) => {
       sent.push({ url, ...init });
       return new Response("{}", { status: fail ? 503 : 200 });
@@ -57,7 +62,10 @@ function browser({ dnt = false, gpc = false } = {}) {
     }).outputText;
     vm.runInNewContext("(function(exports,require){" + code + "\n})", globals)(
       exports,
-      () => cache.usage || (cache.usage = load("src/lib/growth/usage.ts")),
+      (specifier) => {
+        const path = resolve(dirname(file), specifier + ".ts");
+        return cache[path] || (cache[path] = load(path));
+      },
     );
     return exports;
   };

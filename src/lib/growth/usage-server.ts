@@ -53,8 +53,8 @@ export async function saveUsage(
     typeof input.campaign !== "string" ||
     (input.occasion !== undefined && input.occasion !== null && !usageOccasions.includes(input.occasion as never)) ||
     (input.event === "sample_played" && !["home", "occasions"].includes(String(input.page))) ||
-    (input.event === "story_started" && input.page !== "create") ||
-    (input.event === "preview_played" && (!order || input.page !== "lyrics"))
+    (["story_started", "create_signin_started", "create_signin_returned", "story_draft_restored"].includes(String(input.event)) && input.page !== "create") ||
+    (["preview_played", "checkout_open_issue", "checkout_confirmation_issue"].includes(String(input.event)) && (!order || input.page !== "lyrics"))
   )
     throw new HttpError(400, "Invalid usage event.");
   const campaign = campaignAllowlist(

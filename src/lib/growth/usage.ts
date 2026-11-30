@@ -22,10 +22,15 @@ export const usageEvents = [
   "page_view",
   "sample_played",
   "story_started",
+  "create_signin_started",
+  "create_signin_returned",
+  "story_draft_restored",
   "story_submitted",
   "lyrics_ready",
   "preview_played",
   "checkout_started",
+  "checkout_open_issue",
+  "checkout_confirmation_issue",
 ] as const;
 export type UsageEvent = (typeof usageEvents)[number];
 export const usageOccasionLabels = {
@@ -53,10 +58,15 @@ export const usageEventLabels: Record<UsageEvent, string> = {
   page_view: "页面浏览",
   sample_played: "公开样曲播放",
   story_started: "开始填写（首次编辑）",
+  create_signin_started: "填写后进入登录",
+  create_signin_returned: "登录后回到创作",
+  story_draft_restored: "恢复已填写的故事草稿",
   story_submitted: "故事提交成功",
   lyrics_ready: "歌词已就绪",
   preview_played: "个人预览播放",
   checkout_started: "开始付款",
+  checkout_open_issue: "打开付款页面遇到问题",
+  checkout_confirmation_issue: "确认付款遇到问题",
 };
 export const usagePages = [
   "home",

@@ -98,13 +98,13 @@ export default async function OccasionPage({ params }: Props) {
         </section>
 
         {!pairedDemo && <section className="occasion-writing" aria-labelledby="occasion-example-heading">
-          <div><p className="section-kicker">A place to start</p><h2 id="occasion-example-heading">Try telling the story like this.</h2><p>This is an example of what you could put in the story field. Use your own memories and words when you create your song.</p></div>
+          <div><p className="section-kicker">A place to start</p><h2 id="occasion-example-heading">Try telling the story like this.</h2><p>This is an example of what you could put in the story field. Use your own memories and words when you create your song.</p>{slug === "memorial" && <div className="occasion-action-links"><Link href={createHref}>Start your memorial song with free lyrics <ArrowIcon /></Link></div>}</div>
           {example || <blockquote>“{occasion.prompt}”</blockquote>}
         </section>}
 
         <section className="occasion-finish" aria-labelledby="occasion-finish-heading">
           <div><p className="section-kicker">Choose the feeling</p><h2 id="occasion-finish-heading">Make it personal, then review the words.</h2><p>{occasion.mood}</p><p>songforalways uses AI to turn your story into lyrics and music. Read and edit the lyrics for free first. When they feel right, use an available free audio preview or pay once for the complete song. Your finished audio is saved to your account for playback and download.</p></div>
-          <div className="occasion-answer"><h3>{occasion.question}</h3><p>{occasion.answer}</p></div>
+          <div className="occasion-answer"><h3>{occasion.question}</h3><p>{occasion.answer}</p>{slug === "christmas-eve" && <div className="occasion-action-links"><Link href="/occasions/christmas">Hear a personalized Christmas song</Link></div>}</div>
         </section>
 
         <section className="occasion-gifting" aria-labelledby="occasion-gifting-heading">

@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { AccountHeader } from "@/components/account-header";
 import { JsonLd } from "@/components/json-ld";
 import { guideBySlug, guides } from "@/lib/guides";
-import { publicPageMetadata, absoluteUrl, socialImagePath } from "@/lib/seo";
+import { publicPageMetadata, absoluteUrl, organizationStructuredData, socialImagePath } from "@/lib/seo";
 import { formatContentDate } from "@/lib/content-dates";
 import { occasionCreateHref } from "@/lib/occasion-presets";
 export function generateStaticParams() {
@@ -47,6 +47,7 @@ export default async function GuidePage({
         <JsonLd
           data={[
             structured,
+            { "@context": "https://schema.org", ...organizationStructuredData() },
             {
               "@context": "https://schema.org",
               "@type": "Article",
@@ -58,11 +59,8 @@ export default async function GuidePage({
               dateModified: g.updatedOn || g.publishedOn,
               inLanguage: "en",
               image: absoluteUrl(socialImagePath),
-              author: {
-                "@type": "Organization",
-                name: "songforalways",
-                url: absoluteUrl("/"),
-              },
+              author: { "@id": absoluteUrl("/#organization") },
+              publisher: { "@id": absoluteUrl("/#organization") },
             },
           ]}
         />

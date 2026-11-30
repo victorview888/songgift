@@ -48,6 +48,39 @@ test("coarse occasions and event contexts are validated at the API and SQL bound
   await assert.rejects(save(request(sid), event()), e => e.status === 429);
 });
 
+test("SEO funnel upgrade retains previous events and counts new steps without changing payment facts", async () => {
+  const old = await fixture({ beforeSeoFunnel: true });
+  try {
+    const sid = crypto.randomUUID();
+    await old.rpc("record_songgift_usage", params({ p_session: sid }));
+    await old.db.exec("reset role");
+    await old.db.exec(readFileSync("supabase/migrations/20261130124530_seo_funnel_event_contexts.sql", "utf8"));
+    await old.db.exec("set role service_role");
+    const save = old.load("src/lib/growth/usage-server.ts").saveUsage;
+    for (const name of ["create_signin_started", "create_signin_returned", "story_draft_restored"]) {
+      await assert.rejects(save(request(sid), event({ event: name })), e => e.status === 400);
+      await save(request(sid), event({ event: name, page: "create" }));
+    }
+    await assert.rejects(old.rpc("record_songgift_usage", params({ p_event: "create_signin_returned", p_page: "home" })), /usage_events_new_step_page_check/);
+    const id = await old.order();
+    const issue = event({ event: "checkout_confirmation_issue", page: "lyrics", occasion: "christmas" });
+    await assert.rejects(save(request(sid), issue), e => e.status === 400);
+    await assert.rejects(save(request(sid), { ...issue, error: "private response" }, { id, userId }), e => e.status === 400);
+    const post = who => old.load("src/app/api/analytics/order/route.ts").POST(new Request("http://localhost/api/analytics/order", {
+      method: "POST", headers: { "Content-Type": "application/json", cookie: "sg_usage=" + sid, "x-fixture-user": who },
+      body: JSON.stringify({ ...issue, orderId: id }),
+    }));
+    assert.equal((await post(otherId)).status, 404);
+    assert.equal((await post(userId)).status, 200);
+    const r = await old.rpc("songgift_usage_report", { p_from: new Date(Date.now() - 86400000).toISOString(), p_to: new Date(Date.now() + 86400000).toISOString() });
+    assert.equal(r.steps.length, 5);
+    assert.ok(r.occasionSteps.some(row => row.occasion === "birthday" && row.event === issue.event));
+    assert.equal(r.captures, 0);
+    await old.load("src/lib/growth/usage-server.ts").forgetUsage(request(sid));
+    assert.equal((await old.db.query("select count(*)::int n from usage_events where session_id=$1", [sid])).rows[0].n, 0);
+  } finally { await old.close(); }
+});
+
 test("personal playback requires the owner and always uses the stored order occasion", async () => {
   const id = await f.order(), sid = crypto.randomUUID();
   await f.db.query("update song_orders set occasion='In memory' where id=$1", [id]);

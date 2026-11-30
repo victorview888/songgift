@@ -15,16 +15,20 @@ const key = "songgift-story-draft-v1";
 let checks = 0;
 const browser = await chromium.launch({ executablePath: "/usr/bin/chromium", args: ["--no-sandbox"] });
 
-async function fixture(width, blockStorage = false) {
+async function fixture(width, blockStorage = false, allowAnalytics = false) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: "block" });
   context.setDefaultTimeout(15000);
   context.setDefaultNavigationTimeout(30000);
   if (blockStorage) await context.addInitScript(() => { Storage.prototype.setItem = () => { throw new DOMException("Isolated unavailable storage", "SecurityError"); }; });
-  const state = { user: null, submissions: [], unexpected: [], errors: [], fail: false, hold: null };
+  const state = { user: null, submissions: [], analytics: [], unexpected: [], errors: [], fail: false, hold: null };
   await context.route("**/*", async route => {
     const request = route.request(), url = new URL(request.url());
     if (url.origin !== base.origin) return route.abort();
     if (url.pathname === "/api/auth/session") return route.fulfill({ json: { user: state.user } });
+    if (["/api/analytics/events", "/api/analytics/order"].includes(url.pathname) && request.method() === "POST" && allowAnalytics) {
+      state.analytics.push(request.postDataJSON());
+      return route.fulfill({ json: { ok: true } });
+    }
     if (url.pathname === "/api/lyrics" && request.method() === "POST") {
       state.submissions.push(request.postDataJSON());
       if (state.hold) await state.hold;
@@ -46,14 +50,15 @@ async function fixture(width, blockStorage = false) {
   await page.goto(new URL("/create", base).href, { waitUntil: "networkidle" });
   await page.getByLabel("Their name", { exact: true }).waitFor();
   await page.waitForFunction(() => !document.querySelector("fieldset")?.disabled);
-  const decline = page.getByRole("button", { name: "No thanks", exact: true });
-  if (await decline.isVisible()) await decline.click();
+  const analyticsChoice = page.getByRole("button", { name: allowAnalytics ? "Allow analytics" : "No thanks", exact: true });
+  if (await analyticsChoice.isVisible()) await analyticsChoice.click();
+  if (allowAnalytics) await page.waitForFunction(() => document.cookie.includes("sg_usage="));
   return { context, page, state };
 }
 
 try {
   for (const width of [1440, 1024, 768, 390, 320]) {
-    const { context, page, state } = await fixture(width);
+    const { context, page, state } = await fixture(width, false, width === 390);
     assert.equal(await page.locator("h1").count(), 1);
     assert.equal(await page.locator('.create-journey [aria-current="step"]').textContent(), "1 Your story");
     assert.equal(await page.locator(".create-companion").isVisible(), width > 1000);
@@ -100,6 +105,19 @@ try {
     await page.waitForFunction(expected => document.querySelector("textarea")?.value === expected, story);
     assert.equal(await page.evaluate(key => JSON.parse(sessionStorage.getItem(key)).ownerId, key), user.id);
     assert.equal(await page.getByRole("checkbox").isChecked(), false);
+    if (width === 390) {
+      for (const event of ["create_signin_started", "create_signin_returned", "story_draft_restored"]) {
+        const rows = state.analytics.filter(row => row.event === event);
+        assert.ok(rows.length > 0, event);
+        if (event !== "story_draft_restored") assert.equal(rows.length, 1, event);
+        for (const row of rows) {
+          assert.equal(row.page, "create");
+          assert.equal(row.occasion, "birthday");
+          assert.deepEqual(Object.keys(row).sort(), ["campaign", "event", "eventKey", "first", "last", "medium", "occasion", "page"]);
+        }
+      }
+      assert.equal(await page.evaluate(() => sessionStorage.getItem("songgift-story-sign-in")), null);
+    }
     checks++;
 
     await page.getByLabel("Tell us the story", { exact: true }).fill("                     short");
