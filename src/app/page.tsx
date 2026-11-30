@@ -78,7 +78,7 @@ export default async function Home() {
 
       {christmas && <aside className="home-season-entry" aria-label="Christmas song gifts">
         <p>A Christmas gift with their own story inside.</p>
-        <div><Link href="/occasions/christmas">Christmas song gifts <ArrowIcon /></Link>{samples.some(sample => sample.occasion.trim().toLowerCase() === "christmas") && <Link href="/occasions/christmas#samples">Hear a Christmas sample</Link>}</div>
+        <div><Link href="/occasions/christmas" prefetch={false}>Christmas song gifts <ArrowIcon /></Link>{samples.some(sample => sample.occasion.trim().toLowerCase() === "christmas") && <Link href="/occasions/christmas#samples" prefetch={false}>Hear a Christmas sample</Link>}</div>
       </aside>}
 
       <div className="trust-strip">
@@ -86,7 +86,7 @@ export default async function Home() {
         <div><strong>Personal</strong><strong>Original</strong><strong>Made to keep</strong></div>
       </div>
 
-      {samples.length > 0 && <SongSamples samples={samples} />}
+      {samples.length > 0 && <SongSamples samples={samples} showOccasionLinks />}
 
       <HolidaySongs />
 

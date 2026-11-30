@@ -7,10 +7,9 @@ import { trackUsage } from "@/lib/growth/usage-client";
 
 export type SongSample = { title: string; occasion: string; style: string; url: string; demo?: boolean };
 
-function publicDemoAnchor(sample: SongSample) {
+function publicDemoOccasion(sample: SongSample) {
   if (!sample.demo) return undefined;
-  const slug = sample.url.match(/^\/api\/samples\/(birthday-demo|anniversary-demo|christmas-demo)\/audio$/)?.[1];
-  return slug ? `sample-${slug}` : undefined;
+  return sample.url.match(/^\/api\/samples\/(birthday|anniversary|christmas)-demo\/audio$/)?.[1];
 }
 
 type SongSamplesProps = {
@@ -19,6 +18,7 @@ type SongSamplesProps = {
   introduction?: string;
   createHref?: string;
   example?: ReactNode;
+  showOccasionLinks?: boolean;
 };
 
 export function SongSamples({
@@ -27,6 +27,7 @@ export function SongSamples({
   introduction = "Listen to public examples, then bring your own memories. Your account shows any available free audio preview. Pay once for the complete song and download.",
   createHref = "/create",
   example,
+  showOccasionLinks = false,
 }: SongSamplesProps) {
   const [failed, setFailed] = useState<string[]>([]);
   const players = useRef<(HTMLAudioElement | null)[]>([]);
@@ -46,7 +47,8 @@ export function SongSamples({
       {example}
       <div className="sample-grid">
         {samples.map((sample, index) => {
-          const anchor = publicDemoAnchor(sample);
+          const demoOccasion = publicDemoOccasion(sample);
+          const anchor = demoOccasion ? `sample-${demoOccasion}-demo` : undefined;
           return <article className="sample-card" id={anchor} key={sample.url}>
             <div className="sample-artwork" aria-hidden="true">
               <GiftingImage scene={sceneForOccasion(sample.occasion)} sizes="(max-width: 800px) calc(100vw - 40px), 400px" decorative />
@@ -79,6 +81,11 @@ export function SongSamples({
                   Retry sample
                 </button>
               </p>
+            )}
+            {showOccasionLinks && demoOccasion && (
+              <Link className="text-link sample-story-link" href={`/occasions/${demoOccasion}`} prefetch={false}>
+                Read the {sample.occasion.toLowerCase()} story and lyrics
+              </Link>
             )}
           </article>;
         })}

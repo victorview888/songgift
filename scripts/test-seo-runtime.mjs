@@ -170,6 +170,7 @@ try {
   passed('All nine occasion pages have public discovery links, conversion links and breadcrumbs');
   assert.ok(pages.get('/occasions/christmas-eve').links.includes('/occasions/christmas'));
   assert.ok(pages.get('/guides/turn-memories-into-a-song').links.includes('/create?occasion=birthday'));
+  assert.ok(pages.get('/guides/turn-memories-into-a-song').links.includes('/occasions/birthday'));
   for (const path of ['/guides/turn-memories-into-a-song', '/guides/review-lyrics-before-music', '/guides/give-a-personal-song-gift']) {
     assert.ok(pages.get('/').links.includes(path), path + ': direct homepage editorial link');
     const doc = pages.get(path), article = doc.scripts.flatMap(script => nodes(JSON.parse(script))).find(node => node['@type'] === 'Article');

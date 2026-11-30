@@ -10,7 +10,7 @@ export function GiftingImage({ scene, className = "", sizes, priority = false, d
   const image = <img className={`gifting-image ${className}`} src={`/images/gifting/${scene}-960.webp`}
     srcSet={widths.map(width => `/images/gifting/${scene}-${width}.webp ${width}w`).join(", ")}
     sizes={sizes} width={1440} height={"height" in details ? details.height : 960} alt={decorative ? "" : details.alt}
-    loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async"
+    loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : decorative ? "low" : "auto"} decoding="async"
     style={{ objectPosition: details.position }} />;
   if (!("mobileWidths" in details)) return image;
   return <picture className="gifting-picture">
