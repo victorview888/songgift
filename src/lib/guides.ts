@@ -58,7 +58,10 @@ export const guides: Guide[] = [
           "Fictional birthday brief: “This is for Sam, my friend. When it rained on our camping trip, Sam made toast on a tiny stove and called it a room-service breakfast. I want the chorus to thank Sam for finding something to laugh about. Keep it warm and playful, with an acoustic guitar feel.” One moment gives the verse a scene and the chorus something to say.",
           "After the song is finished, listen from beginning to end and download a backup. Choose a moment when the recipient can actually hear it. A simple private listening moment can be more comfortable than an unexpected public performance.",
         ],
-        examples: [{ href: "/create?occasion=birthday", label: "Start a birthday song from your own memory" }],
+        examples: [
+          { href: "/occasions/birthday", label: "Read a birthday story with its lyric example" },
+          { href: "/create?occasion=birthday", label: "Start a birthday song from your own memory" },
+        ],
       },
     ],
     faq: [

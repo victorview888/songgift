@@ -96,6 +96,7 @@ h1, h2, h3 { overflow-wrap: anywhere; }
 .sample-card audio { width: 100%; }
 .sample-card[id] { scroll-margin-top: 16px; }
 .sample-permalink { text-decoration: underline; text-underline-offset: 4px; }
+.sample-story-link { display: inline-block; margin-top: 12px; }
 .sample-intro { max-width: 650px; margin: 20px 0 28px; color: var(--muted); font-size: 15px; line-height: 1.7; }
 .sample-create-link { margin-top: 24px; }
 .sample-demo-note { color: var(--muted); font-size: 12px; }

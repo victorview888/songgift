@@ -16,7 +16,7 @@ export function AccountNav() {
     }
   }
   return <nav className="account-nav" aria-label="Your account">
-    <Link href={user ? "/my-songs" : "/login"} aria-busy={loading}>{user ? <><span aria-hidden="true">♫</span> My Songs</> : "Log in"}</Link>
+    <Link href={user ? "/my-songs" : "/login"} prefetch={user ? undefined : false} aria-busy={loading}>{user ? <><span aria-hidden="true">♫</span> My Songs</> : "Log in"}</Link>
     {user && <button className="account-nav-button" type="button" disabled={signingOut} onClick={() => void logOut()}>{signingOut ? "Logging out…" : "Log out"}</button>}
     {error && <span className="account-nav-error" role="alert">{error}</span>}
   </nav>;
