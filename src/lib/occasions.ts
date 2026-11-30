@@ -17,8 +17,8 @@ type Occasion = {
 export const occasions: Record<string, Occasion> = {
   christmas: {
     name: "Christmas",
-    title: "Personalized Christmas Song Gifts from Your Memories | songforalways",
-    description: "Turn a family tradition into a personalized Christmas song. Read a fictional story and lyric example, hear the matching sample, and start your own lyrics for free.",
+    title: "Personalized Christmas Song Gift | songforalways",
+    description: "Turn a family Christmas tradition into a personal song. See a story and lyric example, then start and edit your own lyrics for free.",
     heading: "A Christmas gift with your own story inside.",
     introduction: "The gifts people remember often begin with something small: a familiar greeting, a recipe you make together or a call across the miles. Turn a Christmas memory into a personal song for a partner, parent, friend or chosen family. Tell us what the season means to you, without needing to write the lyrics yourself.",
     ideas: [
@@ -79,7 +79,7 @@ export const occasions: Record<string, Occasion> = {
   birthday: {
     name: "Birthday",
     title: "Personalized Birthday Song Gift | songforalways",
-    description: "Create a personalized birthday song from a shared memory. Read a story and lyric example, hear the birthday sample, and start your own lyrics for free.",
+    description: "Turn a shared memory into a personalized birthday song. Read a story and lyric example, then edit your own lyrics for free before you buy.",
     heading: "A birthday song that sounds like their story.",
     introduction: "A birthday is a chance to say more than “happy birthday.” Think about the little things they do, the moments you laugh about together, and what you hope the next year brings. Those details give a personalized birthday song a voice that a greeting card cannot.",
     ideas: [
@@ -190,7 +190,7 @@ export const occasions: Record<string, Occasion> = {
     mood: "Choose nostalgic and gentle for a reflective song, and describe a quieter tone in your story if that feels right. A brighter feeling may fit someone remembered for laughter. There is no required way for a memorial to sound; take time with the lyrics and continue only when the words feel appropriate to you.",
     question: "Will the song recreate my loved one's voice?",
     answer: "No. songforalways creates an AI-generated song from the written memories you share. It does not clone a person's voice or turn a recording of them into new speech. Review the lyrics as a new tribute inspired by your memories.",
-    gifting: { heading: "Leave room for their own listening moment", detail: "If the song is for someone else, ask whether they would welcome it before giving the finished audio. A private file and a simple note let them decide when to listen. Download and keep a backup; if you plan to use it during a service or at a venue, check permissions and playback arrangements beforehand." },
+    gifting: { heading: "A private keepsake or a family gathering?", detail: "For a private keepsake, send the song with a short note about one memory and let the recipient choose when to listen. For a family gathering or memorial service, agree on the words with the people involved. Listen to the entire recording together, check pronunciation, leave time for a backup and confirm playback and permissions with the venue." },
   },
 };
 

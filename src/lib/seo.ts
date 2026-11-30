@@ -26,14 +26,15 @@ export function publicPageMetadata(title: string, description: string, path: str
 }
 
 // Public brand facts only. Customer stories and private order URLs never belong here.
+export function organizationStructuredData() {
+  return { "@type": "Organization", "@id": absoluteUrl("/#organization"), name: siteName, url: siteUrl, logo: absoluteUrl(brandIcon) };
+}
+
 export function websiteStructuredData() {
   return {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "Organization", "@id": absoluteUrl("/#organization"), name: siteName,
-        url: siteUrl, logo: absoluteUrl(brandIcon),
-      },
+      organizationStructuredData(),
       {
         "@type": "WebSite", "@id": absoluteUrl("/#website"), name: siteName,
         url: siteUrl, inLanguage: "en", publisher: { "@id": absoluteUrl("/#organization") },
@@ -43,19 +44,23 @@ export function websiteStructuredData() {
 }
 
 export function songServiceStructuredData(publicPriceUsd: string) {
+  const serviceId = absoluteUrl("/pricing#song");
   return {
     "@context": "https://schema.org",
-    "@type": "Service",
-    "@id": absoluteUrl("/pricing#song"),
-    name: "Personalized AI song gift",
-    serviceType: "Personalized song creation",
-    description: "Personalized AI song creation with lyric review, available audio previews, account playback, audio download and private gift sharing for personal listening and gifting.",
-    url: absoluteUrl("/pricing"),
-    image: absoluteUrl(socialImagePath),
-    provider: { "@type": "Organization", "@id": absoluteUrl("/#organization"), name: siteName, url: siteUrl },
-    offers: {
-      "@type": "Offer", url: absoluteUrl("/pricing"), price: publicPriceUsd, priceCurrency: "USD",
-      description: "One standard song order. One-time payment; no subscription. Additional songs and remakes are not included.",
-    },
+    "@graph": [organizationStructuredData(), {
+      "@type": "Service",
+      "@id": serviceId,
+      name: "Personalized AI song gift",
+      serviceType: "Personalized song creation",
+      description: "Personalized AI song creation with lyric review, available audio previews, account playback, audio download and private gift sharing for personal listening and gifting.",
+      url: absoluteUrl("/pricing"),
+      image: absoluteUrl(socialImagePath),
+      provider: { "@id": absoluteUrl("/#organization") },
+      offers: {
+        "@type": "Offer", url: absoluteUrl("/pricing"), price: publicPriceUsd, priceCurrency: "USD",
+        itemOffered: { "@id": serviceId },
+        description: "One standard song order with a single payment and no subscription.",
+      },
+    }],
   };
 }

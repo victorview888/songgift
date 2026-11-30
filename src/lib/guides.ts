@@ -14,12 +14,13 @@ export type Guide = {
 export const guides: Guide[] = [
   {
     slug: "turn-memories-into-a-song",
-    title: "How to turn a real memory into a personal song",
+    title: "How to turn a memory into a song",
     description:
-      "Choose details, shape a short story and prepare a useful brief for your song gift.",
+      "Start with a shared moment, one vivid detail and what you want to say. Use an example story brief to prepare your own personalized song.",
     category: "Writing your story",
     minutes: 5,
     publishedOn: "2026-11-13",
+    updatedOn: "2026-11-30",
     occasion: "birthday",
     sections: [
       {
@@ -54,8 +55,10 @@ export const guides: Guide[] = [
         title: "A short brief you can adapt",
         paragraphs: [
           "Try this structure: “This song is for [name], my [relationship], for [occasion]. I remember [one specific scene]. A little thing I love is [habit or phrase]. I want them to hear [main message]. The mood should feel [mood], with [style preference].” Fill it with your own words rather than inventing milestones.",
+          "Fictional birthday brief: “This is for Sam, my friend. When it rained on our camping trip, Sam made toast on a tiny stove and called it a room-service breakfast. I want the chorus to thank Sam for finding something to laugh about. Keep it warm and playful, with an acoustic guitar feel.” One moment gives the verse a scene and the chorus something to say.",
           "After the song is finished, listen from beginning to end and download a backup. Choose a moment when the recipient can actually hear it. A simple private listening moment can be more comfortable than an unexpected public performance.",
         ],
+        examples: [{ href: "/create?occasion=birthday", label: "Start a birthday song from your own memory" }],
       },
     ],
     faq: [

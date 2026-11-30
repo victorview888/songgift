@@ -1,4 +1,5 @@
 import { usagePage, usageSources, usageMedia, usageOccasion, type UsageEvent } from "./usage";
+import { clearStorySignIn } from "../drafts/story";
 
 const CONTEXT_KEY = "sg_usage_context";
 const CHOICE_KEY = "sg_usage_choice";
@@ -25,7 +26,11 @@ function privateSignal() {
       .globalPrivacyControl === true
   );
 }
+export function hasUsageConsent() {
+  return getChoice() === "allow" && !privateSignal();
+}
 export function stopUsage() {
+  clearStorySignIn();
   localStorage.setItem(CHOICE_KEY, "deny");
   window.dispatchEvent(new Event("songgift:consent"));
 }
@@ -41,6 +46,7 @@ export function setUsageChoice(allow: boolean, campaigns: string[]) {
   localStorage.setItem(CHOICE_KEY, choice);
   if (choice === "allow") refreshContext(campaigns);
   else {
+    clearStorySignIn();
     localStorage.removeItem(CONTEXT_KEY);
     document.cookie = "sg_usage=; Path=/; Max-Age=0; SameSite=Lax";
   }
@@ -62,7 +68,7 @@ function validContext(value: Context | null, now: number): value is Context {
 }
 export function refreshContext(campaigns: string[]) {
   try {
-    if (getChoice() !== "allow" || privateSignal()) return;
+    if (!hasUsageConsent()) return;
     const now = Date.now();
     let previous: Context | null = null;
     try {
@@ -134,7 +140,7 @@ export async function trackUsage(
   occasion?: string | null,
 ) {
   try {
-    if (getChoice() !== "allow" || privateSignal()) return;
+    if (!hasUsageConsent()) return;
     const value = JSON.parse(localStorage.getItem(CONTEXT_KEY) || "null");
     if (!validContext(value, Date.now())) return;
     const page = orderId ? "lyrics" : usagePage(location.pathname);

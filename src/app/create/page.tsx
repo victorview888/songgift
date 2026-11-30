@@ -1,5 +1,5 @@
 "use client";
-import { trackUsage } from "@/lib/growth/usage-client";
+import { hasUsageConsent, trackUsage } from "@/lib/growth/usage-client";
 import { ArrowIcon } from "@/components/arrow-icon";
 
 import Link from "next/link";
@@ -11,7 +11,7 @@ import { useAccount } from "@/components/account-provider";
 import { GiftingImage } from "@/components/gifting-image";
 import { sceneForOccasion } from "@/lib/gifting-imagery";
 
-import { ACCOUNT_CLEARED_EVENT, clearStoryDraft, initialStory, loadStoryDraft, newStoryDraft, saveStoryDraft, type StoryDraft, type StoryForm } from "@/lib/drafts/story";
+import { ACCOUNT_CLEARED_EVENT, clearStoryDraft, consumeStorySignIn, initialStory, loadStoryDraft, markStorySignIn, newStoryDraft, saveStoryDraft, type StoryDraft, type StoryForm } from "@/lib/drafts/story";
 import { holidayForOccasion, holidayOccasions } from "@/lib/holidays";
 import { getOccasionPreset } from "@/lib/occasion-presets";
 
@@ -23,6 +23,7 @@ export default function CreatePage() {
   const loadedFor = useRef<string | undefined>(undefined);
   const inFlight = useRef(false);
   const started = useRef(false);
+  const lastRestored = useRef<string | null>(null);
   const controller = useRef<AbortController | null>(null);
   const owner = useRef<string | null>(user?.id || null);
   const [ready, setReady] = useState(false);
@@ -39,6 +40,11 @@ export default function CreatePage() {
     const timer = window.setTimeout(() => {
       loadedFor.current = user?.id || "guest";
       const restored = loadStoryDraft(user?.id || null);
+      if (user?.id && consumeStorySignIn(restored)) void trackUsage("create_signin_returned", undefined, restored?.form.occasion);
+      if (restored && !restored.orderId && lastRestored.current !== restored.requestId && (restored.form.story.trim() || restored.form.recipientName.trim())) {
+        lastRestored.current = restored.requestId;
+        void trackUsage("story_draft_restored", undefined, restored.form.occasion);
+      }
       const preset = getOccasionPreset(new URLSearchParams(window.location.search).get("occasion"));
       const next = restored ? { ...restored, ownerId: user?.id || null } : newStoryDraft(user?.id || null);
       if (!restored && preset) next.form.occasion = preset.occasion;
@@ -78,7 +84,12 @@ export default function CreatePage() {
     if (inFlight.current || !draftRef.current) return;
     const current = draftRef.current;
     persist({ ...current, savedAt: Date.now() });
-    if (!user) { router.push("/login?next=/create"); return; }
+    if (!user) {
+      if (hasUsageConsent()) markStorySignIn(current);
+      void trackUsage("create_signin_started", undefined, current.form.occasion);
+      router.push("/login?next=/create");
+      return;
+    }
     inFlight.current = true; setIsGenerating(true); setError("");
     const submittedOwner = user.id, abort = new AbortController(); controller.current = abort;
     try {
@@ -130,10 +141,8 @@ export default function CreatePage() {
 
       <section className="form-shell create-shell">
         <div className="form-intro">
-          <p className="section-kicker">Made from your memories</p>
-          <h1>Every song starts with someone.</h1>
-          <p>A favorite memory, a little habit, a few honest words. Tell us what makes them special. We’ll help you find the lyrics.</p>
-          <div className="create-start-note"><span aria-hidden="true">✦</span> Free lyric draft <span className="create-note-dot" aria-hidden="true">·</span> No payment to start</div>
+          <h1>Start your personalized song</h1>
+          <p>Tell us one memory. Review and edit your lyrics for free before deciding whether to buy the song.</p>
         </div>
         <ol className="create-journey" aria-label="Song creation steps">
           <li aria-current="step"><span>1</span> Your story</li>
@@ -142,12 +151,12 @@ export default function CreatePage() {
         </ol>
         <div className="create-layout">
         <div className="create-main">
-        <div className="account-save-note">{user ? <>Your lyrics will be saved to <strong>{user.email}</strong> · <Link href="/my-songs">My Songs</Link></> : <>Start with your story. <Link href="/login?next=/create">Sign in</Link> when you’re ready to create your lyrics.</>}</div>
+        <div className="account-save-note">{user ? <>Your lyrics will be saved to <strong>{user.email}</strong> · <Link href="/my-songs">My Songs</Link></> : <>Write your story first. Sign in with an email code when you’re ready for lyrics.</>}</div>
         <p className="draft-status create-draft-status" role="status">{!ready ? "Getting your story ready…" : notice}</p>
         {ready && activeDraft?.orderId ? <section className="draft-resume" aria-label="Saved song"><h2>Continue where you left off.</h2><p>Continue your saved song to review its lyrics or resume checkout.</p><div className="draft-actions">{activeDraft.stage === "ready" ? <Link className="primary-button" href={"/lyrics/" + activeDraft.orderId}>Continue saved song <ArrowIcon /></Link> : <button className="primary-button" disabled={isGenerating} onClick={() => void submitStory()}>{isGenerating ? "Checking your saved story…" : "Continue saved story"}</button>}<button className="text-button" disabled={isGenerating} onClick={startNew}>Start a new story</button></div></section> : <form className="story-form" onSubmit={handleSubmit}>
           <fieldset className="story-fields" disabled={!ready || !activeDraft || isGenerating || loading}>
           <section className="create-section" aria-labelledby="recipient-heading">
-          <div className="create-section-heading"><span className="create-section-number" aria-hidden="true">01</span><div><h2 id="recipient-heading">Who is it for?</h2><p>Start with the person behind the song.</p></div></div>
+          <div className="create-section-heading"><h2 id="recipient-heading">Who is it for?</h2></div>
           <div className="field-grid create-recipient-grid">
             <div><label htmlFor="recipient-name"><span id="recipient-name-label">Their name</span><input id="recipient-name" name="recipientName" aria-labelledby="recipient-name-label" required pattern={".*\\S.*"} maxLength={100} autoComplete="off" value={form.recipientName} onChange={(event) => updateField("recipientName", event.target.value)} placeholder="e.g. Emma" aria-describedby="recipient-name-hint" /></label><small id="recipient-name-hint">The name you’d like in the lyrics.</small></div>
             <label htmlFor="relationship"><span id="relationship-label">Your relationship</span><select id="relationship" name="relationship" aria-labelledby="relationship-label" required value={form.relationship} onChange={(event) => updateField("relationship", event.target.value)}>
@@ -159,19 +168,14 @@ export default function CreatePage() {
           </div>
           </section>
           <section className="create-section" aria-labelledby="memories-heading">
-          <div className="create-section-heading"><span className="create-section-number" aria-hidden="true">02</span><div><h2 id="memories-heading">The memories that matter</h2><p>Write naturally. A few sentences are enough to begin.</p></div></div>
-          <ul className="create-story-prompts" aria-label="Ideas for your story">
-            <li><strong>A shared memory</strong><span>A moment or place you remember.</span></li>
-            <li><strong>A little detail</strong><span>A habit, a nickname, a favorite phrase.</span></li>
-            <li><strong>A message for them</strong><span>What you want this song to say.</span></li>
-          </ul>
-          <p id="story-hint" className="writing-hint">{selectedHoliday?.storyHint || "You don’t need to rhyme or write polished lyrics. Specific details help make the song yours."}{selectedHoliday && <> <Link href={`/occasions/${selectedHoliday.slug}`} target="_blank" rel="noopener">More {selectedHoliday.name} ideas</Link></>}</p>
+          <div className="create-section-heading"><h2 id="memories-heading">The memory behind the song</h2></div>
+          <p id="story-hint" className="writing-hint">{selectedHoliday?.storyHint || "Write a few sentences about one memory, a detail they’ll recognize and what you want to say."}{selectedHoliday && <> <Link href={`/occasions/${selectedHoliday.slug}`} target="_blank" rel="noopener">More {selectedHoliday.name} ideas</Link></>}</p>
           <label htmlFor="story"><span id="story-label">Tell us the story</span><textarea id="story" name="story" aria-labelledby="story-label" required minLength={20} maxLength={8000} rows={7} value={form.story} onChange={(event) => { event.target.setCustomValidity(""); updateField("story", event.target.value); }} placeholder={selectedHoliday?.storyPlaceholder || "One memory that always makes me smile is…\nThey have this little habit of…\nWith this song, I want to say…"} aria-describedby="story-hint story-count" /></label>
           <div className="create-story-tools"><span id="story-count" className="story-count">{form.story.length.toLocaleString()} / 8,000 characters · {form.story.trim().length < 20 ? "Add at least 20 characters" : "Ready to turn into lyrics"}</span></div>
           <details className="create-story-example"><summary>Need a starting point? See an example</summary><div><p className="create-example-label">Fictional example · Use your own memories</p><p>{form.occasion === "In memory" ? "My dad Alex made pancakes every Sunday, always a little too crispy. On rainy afternoons we listened to his old records in the kitchen. I want a gentle song that remembers those ordinary moments and says how much I still carry them with me." : "My friend Alex brought a thermos of tea on every walk, even in summer. Last autumn we got lost near the lake and laughed all the way home. Whenever life felt busy, Alex made time to listen. I want this song to say thank you for making ordinary days feel like an adventure."}</p></div></details>
           </section>
           <section className="create-section" aria-labelledby="feeling-heading">
-          <div className="create-section-heading"><span className="create-section-number" aria-hidden="true">03</span><div><h2 id="feeling-heading">Give it a feeling <span className="create-optional">Optional</span></h2><p>Not sure? Our warm acoustic defaults are a good place to start.</p></div></div>
+          <div className="create-section-heading"><div><h2 id="feeling-heading">Choose the sound <span className="create-optional">Optional</span></h2><p>Keep the warm acoustic defaults or choose a different mood and style.</p></div></div>
           <div className="field-grid"><label><span id="mood-label">What should it feel like?</span><select name="mood" aria-labelledby="mood-label" value={form.mood} onChange={(event) => updateField("mood", event.target.value)}>
               <option>Warm and heartfelt</option><option>Joyful and bright</option><option>Romantic and intimate</option><option>Nostalgic and gentle</option><option>Uplifting and hopeful</option>
             </select></label><label><span id="style-label">Music direction</span><select name="style" aria-labelledby="style-label" value={form.style} onChange={(event) => updateField("style", event.target.value)}>

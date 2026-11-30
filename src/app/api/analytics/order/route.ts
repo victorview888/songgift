@@ -9,7 +9,7 @@ export async function POST(request: Request) {
     const { orderId, ...event } = body;
     if (
       typeof orderId !== "string" ||
-      !["story_submitted", "lyrics_ready", "preview_played", "checkout_started"].includes(
+      !["story_submitted", "lyrics_ready", "preview_played", "checkout_started", "checkout_open_issue", "checkout_confirmation_issue"].includes(
         String(event.event),
       )
     )

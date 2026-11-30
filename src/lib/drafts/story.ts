@@ -3,6 +3,7 @@
 export type StoryForm = { recipientName: string; relationship: string; occasion: string; story: string; mood: string; style: string };
 export const initialStory: StoryForm = { recipientName: "", relationship: "", occasion: "", story: "", mood: "Warm and heartfelt", style: "Acoustic pop" };
 export const STORY_DRAFT_KEY = "songgift-story-draft-v1";
+const STORY_SIGN_IN_KEY = "songgift-story-sign-in";
 export const STORY_DRAFT_TTL = 24 * 3600_000;
 export const ACCOUNT_CLEARED_EVENT = "songgift-account-cleared";
 export type StoryDraft = { version: 1; ownerId: string | null; requestId: string; savedAt: number; form: StoryForm; orderId?: string; stage?: "writing" | "ready" };
@@ -18,7 +19,22 @@ export function newStoryDraft(ownerId: string | null, now = Date.now()): StoryDr
   return { version: 1, ownerId, requestId: crypto.randomUUID(), savedAt: now, form: { ...initialStory } };
 }
 export function clearStoryDraft(store = storage()) {
-  try { if (!store) return false; store.removeItem(STORY_DRAFT_KEY); store.removeItem("songgift-draft-story"); return true; } catch { return false; /* Restricted storage must not block sign-out. */ }
+  try { if (!store) return false; store.removeItem(STORY_DRAFT_KEY); store.removeItem(STORY_SIGN_IN_KEY); store.removeItem("songgift-draft-story"); return true; } catch { return false; /* Restricted storage must not block sign-out. */ }
+}
+export function markStorySignIn(draft: StoryDraft, store = storage()) {
+  if (draft.ownerId || draft.orderId) return;
+  try { store?.setItem(STORY_SIGN_IN_KEY, draft.requestId); } catch { /* Sign-in is still available. */ }
+}
+export function clearStorySignIn(store = storage()) {
+  try { store?.removeItem(STORY_SIGN_IN_KEY); } catch { /* Optional local state. */ }
+}
+export function consumeStorySignIn(draft: StoryDraft | null, store = storage()) {
+  try {
+    const pending = store?.getItem(STORY_SIGN_IN_KEY);
+    if (!pending) return false;
+    store?.removeItem(STORY_SIGN_IN_KEY);
+    return Boolean(draft?.ownerId && !draft.orderId && pending === draft.requestId);
+  } catch { return false; }
 }
 export function saveStoryDraft(draft: StoryDraft, store = storage()) {
   try { if (!store) return false; store.setItem(STORY_DRAFT_KEY, JSON.stringify(draft)); return true; } catch { return false; }

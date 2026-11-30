@@ -61,12 +61,12 @@ export default async function Home() {
       </header>
 
       <section className="gift-hero">
-        <GiftingImage scene="home-hero-bright" sizes="(max-width: 600px) 720px, 100vw" priority />
+        <GiftingImage scene="home-hero-bright" sizes="100vw" priority />
         <div className="gift-hero-copy">
           <p className="eyebrow"><span className="eyebrow-dot" />Personalized song gifts, made from your memories</p>
           <h1>Your story.<br />Their favorite song.</h1>
           <p className="gift-hero-description">
-            Turn your memories into a personalized song. {hasPreview ? `Edit the lyrics for free, hear up to 60 seconds of your song when a preview is available, then unlock that same full recording for US$${price}.` : `Edit the lyrics for free, then create and download the full song for US$${price}.`}
+            Edit your lyrics for free. {hasPreview ? `Hear an available preview of up to 60 seconds, then unlock the same full song for US$${price}.` : `Create and download the full song for US$${price} when you’re ready.`}
           </p>
           <div className="gift-hero-actions">
             <Link className="primary-button" href="/create">Create their song <ArrowIcon /></Link>

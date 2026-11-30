@@ -98,10 +98,14 @@ try {
   }
   const homeNodes = pages.get('/').scripts.flatMap(script => nodes(JSON.parse(script)));
   assert.ok(homeNodes.some(node => node['@type'] === 'WebSite'));
-  assert.ok(homeNodes.some(node => node['@type'] === 'Organization'));
+  const organization = homeNodes.find(node => node['@type'] === 'Organization');
+  assert.ok(organization);
   const pricingNodes = pages.get('/pricing').scripts.flatMap(script => nodes(JSON.parse(script)));
-  assert.ok(pricingNodes.some(node => node['@type'] === 'Service'));
+  const service = pricingNodes.find(node => node['@type'] === 'Service');
+  assert.equal(service.provider['@id'], organization['@id']);
+  assert.deepEqual(pricingNodes.find(node => node['@type'] === 'Organization'), organization);
   const offers = pricingNodes.filter(node => node['@type'] === 'Offer'); assert.equal(offers.length, 1);
+  assert.equal(offers[0].itemOffered['@id'], service['@id']);
   assert.equal(offers[0].priceCurrency, 'USD'); assert.equal(Number(offers[0].price).toFixed(2), expectedPrice);
   assert.ok(pages.get('/pricing').text.includes('US$' + expectedPrice), 'Offer must match the visible public price');
   assert.ok(pages.get('/').text.includes('US$' + expectedPrice), 'Homepage must match public pricing');
@@ -164,17 +168,21 @@ try {
     assert.ok(pages.get(path).scripts.flatMap(script => nodes(JSON.parse(script))).some(node => node['@type'] === 'BreadcrumbList'), path + ': breadcrumb schema');
   }
   passed('All nine occasion pages have public discovery links, conversion links and breadcrumbs');
-  for (const path of ['/guides/review-lyrics-before-music', '/guides/give-a-personal-song-gift']) {
+  assert.ok(pages.get('/occasions/christmas-eve').links.includes('/occasions/christmas'));
+  assert.ok(pages.get('/guides/turn-memories-into-a-song').links.includes('/create?occasion=birthday'));
+  for (const path of ['/guides/turn-memories-into-a-song', '/guides/review-lyrics-before-music', '/guides/give-a-personal-song-gift']) {
     assert.ok(pages.get('/').links.includes(path), path + ': direct homepage editorial link');
     const doc = pages.get(path), article = doc.scripts.flatMap(script => nodes(JSON.parse(script))).find(node => node['@type'] === 'Article');
+    assert.equal(article.author['@id'], organization['@id']);
+    assert.equal(article.publisher['@id'], organization['@id']);
     assert.equal(article.datePublished, '2026-11-13');
-    const day = path.endsWith('/give-a-personal-song-gift') ? 25 : 16;
+    const day = path.endsWith('/give-a-personal-song-gift') ? 25 : path.endsWith('/turn-memories-into-a-song') ? 30 : 16;
     assert.equal(article.dateModified, `2026-11-${day}`);
     assert.ok(doc.times.some(time => time.date === article.dateModified && time.text === `${day} November 2026`));
   }
   assert.ok(pages.get('/guides/review-lyrics-before-music').text.includes('Fictional editing example'));
   passed('Updated guides have visible accurate dates, matching Article data, original examples and direct homepage links');
-  for (const [path, date, text] of [['/policies/terms', '2026-11-15', '15 November 2026'], ['/policies/privacy', '2026-11-25', '25 November 2026']])
+  for (const [path, date, text] of [['/policies/terms', '2026-11-15', '15 November 2026'], ['/policies/privacy', '2026-11-30', '30 November 2026']])
     assert.ok(pages.get(path).times.some(time => time.date === date && time.text === text), path + ': visible policy date matches data');
   passed('Policy effective dates agree between visible text and machine-readable values');
   assert.ok(pages.get('/help').text.includes('Create gift link'));
@@ -185,20 +193,21 @@ try {
     const xml = new DOMParser().parseFromString(source, 'application/xml');
     return Object.fromEntries([...xml.querySelectorAll('url')].map(node => [new URL(node.querySelector('loc').textContent).pathname, node.querySelector('lastmod')?.textContent || null]));
   }, await (await get('/sitemap.xml')).text());
-  for (const path of ['/pricing', '/policies/terms', '/guides/review-lyrics-before-music'])
+  for (const path of ['/policies/terms', '/guides/review-lyrics-before-music'])
     assert.equal(updatedMap[path], '2026-11-16', path + ': fixed content update date');
-  assert.equal(updatedMap['/policies/privacy'], '2026-11-25', '/policies/privacy: date of the occasion analytics disclosure');
-  for (const path of ['/create', '/occasions'])
-    assert.equal(updatedMap[path], '2026-11-23', path + ': fixed date for the image-credit cleanup');
-  const editedOccasions = ['birthday', 'christmas', 'anniversary', 'memorial', 'new-year'].map(slug => '/occasions/' + slug);
-  for (const path of ['/', '/help', '/guides/give-a-personal-song-gift', ...editedOccasions])
-    assert.equal(updatedMap[path], '2026-11-25', path + ': fixed date for the new story examples and links');
-  for (const path of publicPaths.filter(path => path.startsWith('/occasions/') && !editedOccasions.includes(path)))
-    assert.equal(updatedMap[path], '2026-11-24', path + ': unchanged editorial date');
+  const editedOccasions = ['birthday', 'christmas', 'christmas-eve', 'anniversary', 'memorial'].map(slug => '/occasions/' + slug);
+  for (const path of ['/', '/create', '/pricing', '/help', '/policies/privacy', '/guides/turn-memories-into-a-song', ...editedOccasions])
+    assert.equal(updatedMap[path], '2026-11-30', path + ': fixed editorial date for the audit updates');
+  assert.equal(updatedMap['/occasions'], '2026-11-23');
+  assert.equal(updatedMap['/guides/give-a-personal-song-gift'], '2026-11-25');
+  assert.equal(updatedMap['/occasions/new-year'], '2026-11-25');
+  assert.equal(updatedMap['/occasions/wedding'], '2026-11-24');
   for (const path of ['/occasions/christmas', '/occasions/birthday', '/occasions/new-year'])
     assert.ok(pages.get('/guides/give-a-personal-song-gift').links.includes(path), path + ': linked from the giving guide');
   assert.ok(pages.get('/occasions/memorial').text.includes('You carried one more scarf'));
   assert.ok(pages.get('/occasions/memorial').titles[0].includes('for a Loved One'));
+  assert.ok(pages.get('/occasions/christmas-eve').links.includes('/occasions/christmas'));
+  assert.ok(pages.get('/guides/turn-memories-into-a-song').links.includes('/create?occasion=birthday'));
   passed('Giving guide links to relevant occasions and the memorial lyric example is present in HTML');
   passed('Sitemap reports stable dates for actual public content edits');
   console.log(`SEO runtime: ${checks} checks passed against ${base.origin}; public price US$${expectedPrice}.`);

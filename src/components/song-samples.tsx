@@ -7,6 +7,12 @@ import { trackUsage } from "@/lib/growth/usage-client";
 
 export type SongSample = { title: string; occasion: string; style: string; url: string; demo?: boolean };
 
+function publicDemoAnchor(sample: SongSample) {
+  if (!sample.demo) return undefined;
+  const slug = sample.url.match(/^\/api\/samples\/(birthday-demo|anniversary-demo|christmas-demo)\/audio$/)?.[1];
+  return slug ? `sample-${slug}` : undefined;
+}
+
 type SongSamplesProps = {
   samples: SongSample[];
   heading?: string;
@@ -39,13 +45,14 @@ export function SongSamples({
       <p className="sample-intro">{introduction}</p>
       {example}
       <div className="sample-grid">
-        {samples.map((sample, index) => (
-          <article className="sample-card" key={sample.url}>
+        {samples.map((sample, index) => {
+          const anchor = publicDemoAnchor(sample);
+          return <article className="sample-card" id={anchor} key={sample.url}>
             <div className="sample-artwork" aria-hidden="true">
               <GiftingImage scene={sceneForOccasion(sample.occasion)} sizes="(max-width: 800px) calc(100vw - 40px), 400px" decorative />
             </div>
             <p className="section-kicker">{sample.occasion}</p>
-            <h3>{sample.title}</h3>
+            <h3>{anchor ? <a className="sample-permalink" href={`#${anchor}`}>{sample.title}</a> : sample.title}</h3>
             <p>{sample.style}</p>
             {sample.demo === true && <p className="sample-demo-note">Original AI demo · fictional story</p>}
             <audio
@@ -73,8 +80,8 @@ export function SongSamples({
                 </button>
               </p>
             )}
-          </article>
-        ))}
+          </article>;
+        })}
       </div>
       <Link className="text-link sample-create-link" href={createHref}>Start with your own free lyrics →</Link>
     </section>
