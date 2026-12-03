@@ -3,6 +3,7 @@ import Link from "next/link";
 import { HomeMenu } from "@/components/home-menu";
 import { SongSamples } from "@/components/song-samples";
 import { publicSongSamples } from "@/lib/song-samples";
+import { christmasGiftDemoPath, findChristmasGiftDemo } from "@/lib/christmas-gift-demo";
 import { HolidaySongs } from "@/components/holiday-songs";
 import { featuredHolidays, holidayOccasions } from "@/lib/holidays";
 import { audioPreviewEnabled } from "@/lib/preview-policy";
@@ -78,7 +79,7 @@ export default async function Home() {
 
       {christmas && <aside className="home-season-entry" aria-label="Christmas song gifts">
         <p>A Christmas gift with their own story inside.</p>
-        <div><Link href="/occasions/christmas" prefetch={false}>Christmas song gifts <ArrowIcon /></Link>{samples.some(sample => sample.occasion.trim().toLowerCase() === "christmas") && <Link href="/occasions/christmas#samples" prefetch={false}>Hear a Christmas sample</Link>}</div>
+        <div><Link href="/occasions/christmas" prefetch={false}>Christmas song gifts <ArrowIcon /></Link>{findChristmasGiftDemo(samples) ? <Link href={christmasGiftDemoPath} prefetch={false}>Open a sample Christmas gift</Link> : samples.some(sample => sample.occasion.trim().toLowerCase() === "christmas") && <Link href="/occasions/christmas#samples" prefetch={false}>Hear a Christmas sample</Link>}</div>
       </aside>}
 
       <div className="trust-strip">

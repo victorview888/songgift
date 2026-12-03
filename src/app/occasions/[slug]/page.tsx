@@ -11,6 +11,7 @@ import { GiftingImage } from "@/components/gifting-image";
 import { sceneForOccasion } from "@/lib/gifting-imagery";
 import { SongSamples } from "@/components/song-samples";
 import { publicSongSamples } from "@/lib/song-samples";
+import { christmasGiftDemoPath, findChristmasGiftDemo } from "@/lib/christmas-gift-demo";
 import { publicSongPriceUsd } from "@/lib/pricing";
 import { audioPreviewEnabled } from "@/lib/preview-policy";
 import "../occasions.css";
@@ -75,7 +76,7 @@ export default async function OccasionPage({ params }: Props) {
             <h1>{occasion.heading}</h1>
             <p>{occasion.introduction}</p>
             <Link className="primary-button" href={createHref}>Create your {occasion.name} song <ArrowIcon /></Link>
-            <div className="occasion-action-links">{publicSamples.length > 0 && <a href={samples.length ? "#samples" : "/#samples"}>{samples.length ? "Hear a song sample" : "Hear other song samples"}</a>}<Link href="/pricing">See what is included</Link></div>
+            <div className="occasion-action-links">{publicSamples.length > 0 && <a href={samples.length ? "#samples" : "/#samples"}>{samples.length ? "Hear a song sample" : "Hear other song samples"}</a>}{slug === "christmas" && findChristmasGiftDemo(samples) && <Link href={christmasGiftDemoPath} prefetch={false}>Open a sample Christmas gift</Link>}<Link href="/pricing">See what is included</Link></div>
             <p className="occasion-offer">Free lyric draft · US${publicSongPriceUsd()} per song · One-time payment</p>
             {hasPreview && <p className="occasion-preview-note">One free audio creation per verified account, with up to 60 seconds to listen. Availability limits apply.</p>}
           </div>

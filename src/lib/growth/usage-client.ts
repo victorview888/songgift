@@ -1,5 +1,6 @@
 import { usagePage, usageSources, usageMedia, usageOccasion, type UsageEvent } from "./usage";
 import { clearStorySignIn } from "../drafts/story";
+import { christmasGiftDemoPath } from "../christmas-gift-demo";
 
 const CONTEXT_KEY = "sg_usage_context";
 const CHOICE_KEY = "sg_usage_choice";
@@ -148,7 +149,7 @@ export async function trackUsage(
     const url = new URL(location.href);
     let context = occasion;
     if (context === undefined && url.pathname.startsWith("/occasions/"))
-      context = url.pathname.slice("/occasions/".length);
+      context = url.pathname === christmasGiftDemoPath ? "christmas" : url.pathname.slice("/occasions/".length);
     if (context === undefined && url.pathname === "/create")
       context = url.searchParams.get("occasion");
     const scene = usageOccasion(context);
