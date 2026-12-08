@@ -5,7 +5,7 @@ import { SongSamples } from "@/components/song-samples";
 import { publicSongSamples } from "@/lib/song-samples";
 import { christmasGiftDemoPath, findChristmasGiftDemo } from "@/lib/christmas-gift-demo";
 import { HolidaySongs } from "@/components/holiday-songs";
-import { featuredHolidays, holidayOccasions } from "@/lib/holidays";
+import { featuredHolidaySpotlight, holidayOccasions } from "@/lib/holidays";
 import { audioPreviewEnabled } from "@/lib/preview-policy";
 import { SongPrice } from "@/components/song-price";
 import { publicSongPriceUsd } from "@/lib/pricing";
@@ -45,7 +45,7 @@ export default async function Home() {
   const samples = await publicSongSamples();
   const hasPreview = audioPreviewEnabled();
   const price = publicSongPriceUsd();
-  const christmas = featuredHolidays().find(holiday => holiday.slug === "christmas");
+  const spotlight = featuredHolidaySpotlight();
   const faqGroups = songFaqGroups({ price, hasPreview }).map(group => ({ ...group, items: group.items.filter(item => item.home !== false) }));
   return (
     <main>
@@ -77,9 +77,16 @@ export default async function Home() {
         </div>
       </section>
 
-      {christmas && <aside className="home-season-entry" aria-label="Christmas song gifts">
+      {spotlight?.slug === "christmas" && <aside className="home-season-entry" aria-label="Christmas song gifts">
         <p>A Christmas gift with their own story inside.</p>
         <div><Link href="/occasions/christmas" prefetch={false}>Christmas song gifts <ArrowIcon /></Link>{findChristmasGiftDemo(samples) ? <Link href={christmasGiftDemoPath} prefetch={false}>Open a sample Christmas gift</Link> : samples.some(sample => sample.occasion.trim().toLowerCase() === "christmas") && <Link href="/occasions/christmas#samples" prefetch={false}>Hear a Christmas sample</Link>}</div>
+      </aside>}
+      {spotlight?.slug === "new-year" && <aside className="home-season-entry" aria-label="New Year song gifts">
+        <p>A song for the countdown or a thank-you for the year you shared.</p>
+        <div>
+          <Link href="/occasions/new-year" prefetch={false}>New Year song gifts <ArrowIcon /></Link>
+          <Link href="/occasions/new-year#new-year-story-prompts" prefetch={false}>Choose a story prompt</Link>
+        </div>
       </aside>}
 
       <div className="trust-strip">

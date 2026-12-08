@@ -186,6 +186,19 @@ export async function workspaceData(
           events: r.events,
           browsers: r.browsers,
         })),
+        ...(data.campaignSteps ?? []).map((r: WorkspaceRow) => ({
+          type: "活动步骤",
+          name: `${r.campaign} / ${r.source} / ${r.event}`,
+          label: `${r.campaign} / ${r.source} / ${usageEventLabels[String(r.event) as UsageEvent] || String(r.event)}`,
+          events: r.events,
+          browsers: r.browsers,
+        })),
+        ...(data.campaignPaidOrders ?? []).map((r: WorkspaceRow) => ({
+          type: "活动已付款订单",
+          name: `${r.campaign} / ${r.source}`,
+          events: r.orders,
+          browsers: null,
+        })),
         ...data.attributedSources.map((r: WorkspaceRow) => ({
           type: "归因的真实收款",
           name: r.source,

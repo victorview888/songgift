@@ -196,18 +196,23 @@ try {
   }, await (await get('/sitemap.xml')).text());
   for (const path of ['/policies/terms', '/guides/review-lyrics-before-music'])
     assert.equal(updatedMap[path], '2026-11-16', path + ': fixed content update date');
-  const editedOccasions = ['birthday', 'christmas', 'christmas-eve', 'anniversary', 'memorial'].map(slug => '/occasions/' + slug);
-  for (const path of ['/', '/create', '/pricing', '/help', '/policies/privacy', '/guides/turn-memories-into-a-song', ...editedOccasions])
+  const editedOccasions = ['birthday', 'anniversary', 'memorial'].map(slug => '/occasions/' + slug);
+  for (const path of ['/create', '/pricing', '/help', '/guides/turn-memories-into-a-song', ...editedOccasions])
     assert.equal(updatedMap[path], '2026-11-30', path + ': fixed editorial date for the audit updates');
+  for (const path of ['/', '/occasions/christmas-eve', '/occasions/new-year', '/policies/privacy'])
+    assert.equal(updatedMap[path], '2026-12-08', path + ': fixed holiday update date');
+  assert.equal(updatedMap['/occasions/christmas'], '2026-12-03', 'Christmas demo link release date');
   assert.equal(updatedMap['/occasions'], '2026-11-23');
   assert.equal(updatedMap['/guides/give-a-personal-song-gift'], '2026-11-25');
-  assert.equal(updatedMap['/occasions/new-year'], '2026-11-25');
   assert.equal(updatedMap['/occasions/wedding'], '2026-11-24');
   for (const path of ['/occasions/christmas', '/occasions/birthday', '/occasions/new-year'])
     assert.ok(pages.get('/guides/give-a-personal-song-gift').links.includes(path), path + ': linked from the giving guide');
   assert.ok(pages.get('/occasions/memorial').text.includes('You carried one more scarf'));
   assert.ok(pages.get('/occasions/memorial').titles[0].includes('for a Loved One'));
   assert.ok(pages.get('/occasions/christmas-eve').links.includes('/occasions/christmas'));
+  assert.ok(pages.get('/occasions/new-year').links.includes('#new-year-story-prompts'));
+  assert.ok(pages.get('/occasions/new-year').text.includes('New Year’s Eve countdown'));
+  assert.ok(pages.get('/occasions/new-year').text.includes('New Year’s Day thank-you'));
   assert.ok(pages.get('/guides/turn-memories-into-a-song').links.includes('/create?occasion=birthday'));
   passed('Giving guide links to relevant occasions and the memorial lyric example is present in HTML');
   passed('Sitemap reports stable dates for actual public content edits');
