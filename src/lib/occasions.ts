@@ -60,9 +60,9 @@ export const occasions: Record<string, Occasion> = {
   },
   "new-year": {
     name: "New Year",
-    title: "Personalized New Year Song Gifts for a New Beginning | songforalways",
-    description: "Celebrate the year you shared and the hopes ahead with a personal New Year song. Explore memory prompts and edit your lyrics before creating music.",
-    heading: "A song for the year you shared. And the one ahead.",
+    title: "Personalized New Year Song Gift | songforalways",
+    description: "Create a personalized song for a New Year's Eve countdown or a New Year's Day thank-you. Start with a story prompt and edit your lyrics for free.",
+    heading: "A personalized New Year song for someone who made your year.",
     introduction: "A New Year message does not need a list of achievements or a perfect resolution. It can begin with someone who stayed beside you, a small change you are proud of or an ordinary day you want to remember. Make a personal song for January 1, a New Year's Eve gathering or a quieter new beginning.",
     ideas: [
       { heading: "Choose a moment from the year", detail: "Describe one real scene: a move, an unexpected adventure or a difficult week made easier by someone. Say why that moment mattered. Include the year explicitly if you want it sung; the song should not have to guess dates." },

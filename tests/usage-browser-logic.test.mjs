@@ -71,6 +71,7 @@ function browser({ dnt = false, gpc = false } = {}) {
   };
   return {
     ...load("src/lib/growth/usage-client.ts"),
+    ...load("src/lib/growth/usage.ts"),
     document,
     storage,
     cookies,
@@ -79,6 +80,32 @@ function browser({ dnt = false, gpc = false } = {}) {
     setFail: (v) => (fail = v),
   };
 }
+test("Pinterest and approved holiday campaigns are attributed without raw query values", async () => {
+  const b = browser();
+  b.document.referrer = "https://www.pinterest.com/pin/isolated-example";
+  b.location.href = "https://www.songforalways.com/occasions/christmas?utm_campaign=christmas_2026";
+  b.location.pathname = "/occasions/christmas";
+  const campaigns = b.campaignAllowlist("custom, christmas_2026, user@example.invalid");
+  assert.deepEqual(Array.from(campaigns), ["christmas_2026", "christmas_eve_2026", "new_year_2027", "custom"]);
+  await b.trackUsage("page_view");
+  assert.equal(b.sent.length, 0);
+  b.setUsageChoice(true, campaigns);
+  await b.trackUsage("page_view");
+  const payload = JSON.parse(b.sent[0].body);
+  assert.equal(payload.first, "pinterest");
+  assert.equal(payload.last, "pinterest");
+  assert.equal(payload.medium, "social");
+  assert.equal(payload.campaign, "christmas_2026");
+  assert.equal(payload.occasion, "christmas");
+  assert.doesNotMatch(b.sent[0].body, /isolated-example|referrer|utm_campaign/);
+  b.location.href = "https://www.songforalways.com/occasions/christmas-eve?utm_source=pinterest&utm_medium=organic_social&utm_campaign=christmas_eve_2026";
+  b.location.pathname = "/occasions/christmas-eve";
+  b.document.referrer = "";
+  b.refreshContext(campaigns);
+  await b.trackUsage("page_view");
+  assert.equal(JSON.parse(b.sent[1].body).medium, "social");
+  assert.equal(JSON.parse(b.sent[1].body).campaign, "christmas_eve_2026");
+});
 test("no optional identifiers or events before consent; refusal and privacy signals suppress collection", async () => {
   for (const flags of [{}, { dnt: true }, { gpc: true }]) {
     const b = browser(flags);

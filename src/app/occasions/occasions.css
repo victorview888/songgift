@@ -15,6 +15,11 @@
 .occasion-example blockquote, .occasion-writing .occasion-example blockquote { margin: 0; padding: 0; color: var(--ink); background: none; font-family: inherit; font-size: 15px; line-height: 1.6; white-space: pre-line; }
 .occasion-action-links { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 16px 0 0; }
 .occasion-action-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--orange-dark); font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
+.occasion-prompt-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.occasion-prompt-grid article { background: var(--cream); border: 1px solid var(--line); border-radius: 16px; padding: clamp(16px, 3vw, 24px); }
+.occasion-prompt-grid article p { line-height: 1.7; }
+.occasion-prompt-grid button { min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
+.occasion-prompt-status { margin: 8px 0 0; min-height: 1.5em; color: var(--muted); }
 .occasion-gifting { padding: 64px 0; border-top: 1px solid var(--line); }
 .occasion-gifting h2 { max-width: 760px; margin: 0 0 24px; font-size: clamp(30px, 4vw, 46px); line-height: 1.12; letter-spacing: -.04em; }
 .occasion-gifting > p:not(.section-kicker) { max-width: 780px; color: var(--muted); font-size: 16px; line-height: 1.8; }
@@ -37,6 +42,7 @@
   .occasion-hub-heading { padding-top: 40px; }
 }
 @media (max-width: 500px) {
+  .occasion-prompt-grid { grid-template-columns: minmax(0, 1fr); }
   .occasion-hub-grid { grid-template-columns: minmax(0, 1fr); margin-bottom: 40px; }
   .occasion-hub-card { padding: 24px; }
   .occasion-hub-heading > p:not(.section-kicker) { font-size: 16px; }

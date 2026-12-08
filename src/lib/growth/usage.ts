@@ -4,6 +4,7 @@ export const usageSources = [
   "bing",
   "facebook",
   "instagram",
+  "pinterest",
   "tiktok",
   "youtube",
   "x",
@@ -92,10 +93,13 @@ export function usagePage(path: string) {
               ? "guide"
               : null;
 }
+const holidayCampaigns = ["christmas_2026", "christmas_eve_2026", "new_year_2027"];
+
 export function campaignAllowlist(raw: string) {
-  return raw
+  const configured = raw
     .split(",")
     .map((v) => v.trim())
     .filter((v) => /^[a-z0-9_-]{1,48}$/.test(v))
     .slice(0, 50);
+  return [...new Set([...holidayCampaigns, ...configured])];
 }

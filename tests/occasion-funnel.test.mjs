@@ -81,6 +81,54 @@ test("SEO funnel upgrade retains previous events and counts new steps without ch
   } finally { await old.close(); }
 });
 
+test("holiday campaign migration keeps legacy sources and attributes only Live paid orders to the original campaign", async () => {
+  const old = await fixture({ beforeSeoFunnel: true });
+  try {
+    const sid = crypto.randomUUID();
+    await old.rpc("record_songgift_usage", params({ p_session: sid }));
+    await old.db.exec("reset role");
+    await old.db.exec(readFileSync("supabase/migrations/20261130124530_seo_funnel_event_contexts.sql", "utf8"));
+    await old.db.exec(readFileSync("supabase/migrations/20261208133559_holiday_campaign_attribution.sql", "utf8"));
+    await old.db.exec("set role service_role");
+    const save = old.load("src/lib/growth/usage-server.ts").saveUsage;
+    const campaign = { first: "direct", last: "pinterest", medium: "social", campaign: "christmas_2026", occasion: "christmas" };
+    await save(request(sid), event({ ...campaign, event: "page_view" }));
+    await save(request(sid), event(campaign));
+    await save(request(sid), event({ ...campaign, event: "story_started", page: "create" }));
+    const live = await old.order(), sandbox = await old.order();
+    for (const id of [live, sandbox]) {
+      await save(request(sid), event({ ...campaign, event: "checkout_started", page: "lyrics" }), { id, userId });
+    }
+    await save(request(sid), event({ ...campaign, event: "page_view", campaign: "new_year_2027", occasion: "new-year" }));
+    await old.db.exec("reset role");
+    await old.db.query(
+      "update usage_events set created_at=(select max(created_at) from song_order_attribution where session_id=$1)+interval '1 second' where session_id=$1 and campaign='new_year_2027'",
+      [sid]
+    );
+    for (const [environment, id] of [["live", live], ["sandbox", sandbox]]) {
+      await old.db.query(
+        "insert into payment_transactions(order_id,provider,environment,transaction_type,external_id,amount_minor,currency,occurred_at) values($1,'paypal',$2,'capture',$3,999,'USD',now()+interval '2 seconds')",
+        [id, environment, crypto.randomUUID()]
+      );
+    }
+    await old.db.exec("set role service_role");
+    const data = await old.rpc("songgift_usage_report", {
+      p_from: new Date(Date.now() - 86400000).toISOString(),
+      p_to: new Date(Date.now() + 86400000).toISOString(),
+    });
+    assert.deepEqual(data.campaignSteps.filter(row => row.campaign === "christmas_2026").map(({ event, source }) => [event, source]),
+      [["checkout_started", "pinterest"], ["page_view", "pinterest"], ["sample_played", "pinterest"], ["story_started", "pinterest"]]);
+    assert.deepEqual(data.campaignPaidOrders, [{ campaign: "christmas_2026", source: "pinterest", orders: 1 }]);
+    assert.deepEqual(data.attributedSources, [{ source: "direct", captures: 1 }]);
+    assert.ok(data.lastSources.some(row => row.source === "direct" && row.views === 1));
+    assert.equal(data.captures, 1);
+    const roles = (await old.db.query(`select
+      has_function_privilege('anon','public.songgift_usage_report(timestamptz,timestamptz)','EXECUTE') as anonymous,
+      has_function_privilege('authenticated','public.songgift_usage_report(timestamptz,timestamptz)','EXECUTE') as customer`)).rows[0];
+    assert.deepEqual(roles, { anonymous: false, customer: false });
+  } finally { await old.close(); }
+});
+
 test("personal playback requires the owner and always uses the stored order occasion", async () => {
   const id = await f.order(), sid = crypto.randomUUID();
   await f.db.query("update song_orders set occasion='In memory' where id=$1", [id]);

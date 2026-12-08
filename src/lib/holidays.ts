@@ -58,3 +58,9 @@ export function featuredHolidays(now = new Date()) {
     return [{ ...holiday, date: date.toISOString().slice(0, 10), dateLabel: new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(date) }];
   });
 }
+
+export function featuredHolidaySpotlight(now = new Date()) {
+  const holidays = featuredHolidays(now);
+  return holidays.find(holiday => holiday.slug === "christmas")
+    ?? holidays.find(holiday => holiday.slug === "new-year");
+}

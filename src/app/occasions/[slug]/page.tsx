@@ -8,6 +8,7 @@ import { getOccasion, occasionSlugs, occasions } from "@/lib/occasions";
 import { occasionCreateHref } from "@/lib/occasion-presets";
 import { absoluteUrl, publicPageMetadata } from "@/lib/seo";
 import { GiftingImage } from "@/components/gifting-image";
+import { NewYearStoryPrompts } from "@/components/new-year-story-prompts";
 import { sceneForOccasion } from "@/lib/gifting-imagery";
 import { SongSamples } from "@/components/song-samples";
 import { publicSongSamples } from "@/lib/song-samples";
@@ -76,12 +77,19 @@ export default async function OccasionPage({ params }: Props) {
             <h1>{occasion.heading}</h1>
             <p>{occasion.introduction}</p>
             <Link className="primary-button" href={createHref}>Create your {occasion.name} song <ArrowIcon /></Link>
-            <div className="occasion-action-links">{publicSamples.length > 0 && <a href={samples.length ? "#samples" : "/#samples"}>{samples.length ? "Hear a song sample" : "Hear other song samples"}</a>}{slug === "christmas" && findChristmasGiftDemo(samples) && <Link href={christmasGiftDemoPath} prefetch={false}>Open a sample Christmas gift</Link>}<Link href="/pricing">See what is included</Link></div>
+            <div className="occasion-action-links">
+              {slug === "new-year" && <a href="#new-year-story-prompts">Choose a story prompt</a>}
+              {publicSamples.length > 0 && <a href={samples.length ? "#samples" : "/#samples"}>{samples.length ? "Hear a song sample" : "Hear other song samples"}</a>}
+              {(slug === "christmas" || slug === "christmas-eve") && findChristmasGiftDemo(publicSamples) && <Link href={christmasGiftDemoPath} prefetch={false}>Open a sample Christmas gift</Link>}
+              <Link href="/pricing">See what is included</Link>
+            </div>
             <p className="occasion-offer">Free lyric draft · US${publicSongPriceUsd()} per song · One-time payment</p>
             {hasPreview && <p className="occasion-preview-note">One free audio creation per verified account, with up to 60 seconds to listen. Availability limits apply.</p>}
           </div>
           <figure className="occasion-scene"><GiftingImage scene={sceneForOccasion(slug)} sizes="(max-width: 800px) calc(100vw - 40px), 550px" priority /></figure>
         </section>
+
+        {slug === "new-year" && <NewYearStoryPrompts />}
 
         {samples.length > 0 && <SongSamples
           samples={samples}

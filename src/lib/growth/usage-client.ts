@@ -103,9 +103,11 @@ export function refreshContext(campaigns: string[]) {
                 ? "bing"
                 : /(^|\.)instagram\.com$/.test(host)
                   ? "instagram"
-                  : /(^|\.)facebook\.com$/.test(host)
-                    ? "facebook"
-                    : "referral";
+                  : /(^|\.)pinterest\.com$/.test(host) || host === "pin.it"
+                    ? "pinterest"
+                    : /(^|\.)facebook\.com$/.test(host)
+                      ? "facebook"
+                      : "referral";
           }
         } catch {
           /* Never store the raw referrer. */
@@ -117,10 +119,10 @@ export function refreshContext(campaigns: string[]) {
       current.last = source;
       const medium =
         url.searchParams.get("utm_medium") ||
-        (["google", "bing"].includes(source) ? "organic" : "referral");
+        (["google", "bing"].includes(source) ? "organic" : "");
       current.medium = usageMedia.includes(medium as never)
         ? medium
-        : "referral";
+        : source === "pinterest" ? "social" : "referral";
       const campaign = url.searchParams.get("utm_campaign") || "";
       current.campaign = campaigns.includes(campaign) ? campaign : "";
     }

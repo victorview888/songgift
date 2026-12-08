@@ -25,6 +25,14 @@ test("expired holiday promotions disappear; evergreen form options remain availa
   assert.equal(api.holidayForOccasion("New Year").slug, "new-year");
 });
 
+test("homepage spotlight keeps Christmas through its day and then features New Year", () => {
+  assert.equal(api.featuredHolidaySpotlight(new Date("2026-12-08T00:00:00Z")).slug, "christmas");
+  assert.equal(api.featuredHolidaySpotlight(new Date("2026-12-25T23:59:59Z")).slug, "christmas");
+  assert.equal(api.featuredHolidaySpotlight(new Date("2026-12-26T00:00:00Z")).slug, "new-year");
+  assert.equal(api.featuredHolidaySpotlight(new Date("2027-01-01T23:59:59Z")).date, "2027-01-01");
+  assert.equal(api.featuredHolidaySpotlight(new Date("2027-01-02T00:00:00Z")), undefined);
+});
+
 test("only known holiday slugs can preselect a form occasion", () => {
   for (const holiday of api.holidayOccasions) {
     assert.equal(api.getHoliday(holiday.slug).occasion, holiday.occasion);
