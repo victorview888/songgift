@@ -169,17 +169,24 @@ try {
   }
   passed('All nine occasion pages have public discovery links, conversion links and breadcrumbs');
   assert.ok(pages.get('/occasions/christmas-eve').links.includes('/occasions/christmas'));
-  assert.ok(pages.get('/guides/turn-memories-into-a-song').links.includes('/create?occasion=birthday'));
-  assert.ok(pages.get('/guides/turn-memories-into-a-song').links.includes('/occasions/birthday'));
-  for (const path of ['/guides/turn-memories-into-a-song', '/guides/review-lyrics-before-music', '/guides/give-a-personal-song-gift']) {
+  const memoryGuide = '/guides/turn-memories-into-a-song';
+  const memoryGuideDoc = pages.get(memoryGuide);
+  assert.ok(memoryGuideDoc.links.includes('/occasions/birthday'));
+  assert.ok(memoryGuideDoc.links.includes('/create?occasion=birthday'));
+  assert.ok(memoryGuideDoc.links.includes('/create'));
+  assert.ok(memoryGuideDoc.text.includes('Start your free lyric draft'));
+  for (const [path, date, visibleDate] of [
+    [memoryGuide, '2026-12-21', '21 December 2026'],
+    ['/guides/review-lyrics-before-music', '2026-11-16', '16 November 2026'],
+    ['/guides/give-a-personal-song-gift', '2026-11-25', '25 November 2026'],
+  ]) {
     assert.ok(pages.get('/').links.includes(path), path + ': direct homepage editorial link');
     const doc = pages.get(path), article = doc.scripts.flatMap(script => nodes(JSON.parse(script))).find(node => node['@type'] === 'Article');
     assert.equal(article.author['@id'], organization['@id']);
     assert.equal(article.publisher['@id'], organization['@id']);
     assert.equal(article.datePublished, '2026-11-13');
-    const day = path.endsWith('/give-a-personal-song-gift') ? 25 : path.endsWith('/turn-memories-into-a-song') ? 30 : 16;
-    assert.equal(article.dateModified, `2026-11-${day}`);
-    assert.ok(doc.times.some(time => time.date === article.dateModified && time.text === `${day} November 2026`));
+    assert.equal(article.dateModified, date);
+    assert.ok(doc.times.some(time => time.date === date && time.text === visibleDate));
   }
   assert.ok(pages.get('/guides/review-lyrics-before-music').text.includes('Fictional editing example'));
   passed('Updated guides have visible accurate dates, matching Article data, original examples and direct homepage links');
@@ -197,8 +204,9 @@ try {
   for (const path of ['/policies/terms', '/guides/review-lyrics-before-music'])
     assert.equal(updatedMap[path], '2026-11-16', path + ': fixed content update date');
   const editedOccasions = ['birthday', 'anniversary', 'memorial'].map(slug => '/occasions/' + slug);
-  for (const path of ['/create', '/pricing', '/help', '/guides/turn-memories-into-a-song', ...editedOccasions])
+  for (const path of ['/create', '/pricing', '/help', ...editedOccasions])
     assert.equal(updatedMap[path], '2026-11-30', path + ': fixed editorial date for the audit updates');
+  assert.equal(updatedMap[memoryGuide], '2026-12-21', 'Memory guide quick start update date');
   for (const path of ['/', '/occasions/christmas-eve', '/occasions/new-year', '/policies/privacy'])
     assert.equal(updatedMap[path], '2026-12-08', path + ': fixed holiday update date');
   assert.equal(updatedMap['/occasions/christmas'], '2026-12-03', 'Christmas demo link release date');
