@@ -51,6 +51,8 @@ try {
         twitterDescription: meta('twitter:description'), h1s: all('h1').map(node => node.textContent),
         lang: doc.documentElement.lang, scripts, text: doc.body.textContent,
         links: all('a[href]').map(node => node.getAttribute('href')),
+        guideEntryOrder: all('.guide-article > a.primary-button, .guide-article > nav.guide-toc')
+          .map(node => node.getAttribute('href') || node.getAttribute('aria-label')),
         icons: all('link[rel="icon"],link[rel="apple-touch-icon"]').map(node => node.getAttribute('href')),
         times: all('time[datetime]').map(node => ({ date: node.getAttribute('datetime'), text: node.textContent })),
       };
@@ -171,10 +173,10 @@ try {
   assert.ok(pages.get('/occasions/christmas-eve').links.includes('/occasions/christmas'));
   const memoryGuide = '/guides/turn-memories-into-a-song';
   const memoryGuideDoc = pages.get(memoryGuide);
-  assert.ok(memoryGuideDoc.links.includes('/occasions/birthday'));
-  assert.ok(memoryGuideDoc.links.includes('/create?occasion=birthday'));
-  assert.ok(memoryGuideDoc.links.includes('/create'));
+  assert.deepEqual(memoryGuideDoc.guideEntryOrder, ['/create', 'In this guide']);
+  assert.ok(!memoryGuideDoc.links.includes('/create?occasion=birthday'));
   assert.ok(memoryGuideDoc.text.includes('Start your free lyric draft'));
+  assert.ok(memoryGuideDoc.text.includes('Fictional thank-you brief'));
   for (const [path, date, visibleDate] of [
     [memoryGuide, '2026-12-21', '21 December 2026'],
     ['/guides/review-lyrics-before-music', '2026-11-16', '16 November 2026'],
@@ -221,7 +223,6 @@ try {
   assert.ok(pages.get('/occasions/new-year').links.includes('#new-year-story-prompts'));
   assert.ok(pages.get('/occasions/new-year').text.includes('New Year’s Eve countdown'));
   assert.ok(pages.get('/occasions/new-year').text.includes('New Year’s Day thank-you'));
-  assert.ok(pages.get('/guides/turn-memories-into-a-song').links.includes('/create?occasion=birthday'));
   passed('Giving guide links to relevant occasions and the memorial lyric example is present in HTML');
   passed('Sitemap reports stable dates for actual public content edits');
   console.log(`SEO runtime: ${checks} checks passed against ${base.origin}; public price US$${expectedPrice}.`);
