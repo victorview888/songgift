@@ -6,10 +6,11 @@ export type Guide = {
   minutes: number;
   publishedOn: string;
   updatedOn?: string;
+  startLabel?: string;
   example?: { heading: string; brief: string; before: string; after: string; explanation: string };
   sections: { title: string; paragraphs: string[]; examples?: { href: string; label: string }[] }[];
   faq: { q: string; a: string }[];
-  occasion: string;
+  occasion?: string;
 };
 export const guides: Guide[] = [
   {
@@ -21,7 +22,7 @@ export const guides: Guide[] = [
     minutes: 5,
     publishedOn: "2026-11-13",
     updatedOn: "2026-12-21",
-    occasion: "birthday",
+    startLabel: "Start your free lyric draft",
     sections: [
       {
         title: "Start with one memory",
@@ -29,12 +30,11 @@ export const guides: Guide[] = [
           "Pick one moment and say who it is about. Include a detail you can picture, like a familiar phrase, a place or something they did.",
           "Write what you want them to hear and choose a mood for the song. Start with a free lyric draft, check names and story details, and save your edits before creating the music.",
         ],
-        examples: [{ href: "/create", label: "Start your free lyric draft" }],
       },
       {
         title: "Choose one feeling to leave behind",
         paragraphs: [
-          "Before listing achievements or dates, decide what the listener should feel: appreciated, reassured, celebrated or remembered. That choice gives the song a direction. A birthday story can be joyful without becoming a list of compliments; a thank-you can be quiet and specific.",
+          "Before listing achievements or dates, decide what the listener should feel: appreciated, reassured, celebrated or remembered. That choice gives the song a direction. Pick the occasion that fits the memory, whether you're saying thank you, marking an anniversary or sharing a moment just because.",
           "Write one plain sentence: “I want my sister to know how much her steady support means.” You can return to that sentence when deciding which memories belong. There is no need to make the whole story rhyme. The story form is a brief for the lyrics, not the finished performance.",
         ],
       },
@@ -63,13 +63,10 @@ export const guides: Guide[] = [
         title: "A short brief you can adapt",
         paragraphs: [
           "Try this structure: “This song is for [name], my [relationship], for [occasion]. I remember [one specific scene]. A little thing I love is [habit or phrase]. I want them to hear [main message]. The mood should feel [mood], with [style preference].” Fill it with your own words rather than inventing milestones.",
-          "Fictional birthday brief: “This is for Sam, my friend. When it rained on our camping trip, Sam made toast on a tiny stove and called it a room-service breakfast. I want the chorus to thank Sam for finding something to laugh about. Keep it warm and playful, with an acoustic guitar feel.” One moment gives the verse a scene and the chorus something to say.",
+          "Fictional thank-you brief: “This is for Sam, my friend. When it rained on our camping trip, Sam made toast on a tiny stove and called it a room-service breakfast. I want the chorus to thank Sam for finding something to laugh about. Keep it warm and playful, with an acoustic guitar feel.” One moment gives the verse a scene and the chorus something to say.",
           "After the song is finished, listen from beginning to end and download a backup. Choose a moment when the recipient can actually hear it. A simple private listening moment can be more comfortable than an unexpected public performance.",
         ],
-        examples: [
-          { href: "/occasions/birthday", label: "Read a birthday story with its lyric example" },
-          { href: "/create?occasion=birthday", label: "Start a birthday song from your own memory" },
-        ],
+        examples: [{ href: "/occasions", label: "Explore song ideas for different occasions" }],
       },
     ],
     faq: [

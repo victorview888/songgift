@@ -31,6 +31,7 @@ export default async function GuidePage({
 }) {
   const g = guideBySlug((await params).slug);
   if (!g) notFound();
+  const createHref = g.occasion ? occasionCreateHref(g.occasion) : "/create";
   const structured = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -72,6 +73,7 @@ export default async function GuidePage({
         </p>
         <h1>{g.title}</h1>
         <p className="guide-intro">{g.description}</p>
+        {g.startLabel && <Link className="primary-button" href={createHref}>{g.startLabel}</Link>}
         <p className="guide-date">songforalways guide · {g.updatedOn ? "Updated" : "Published"}{" "}<time dateTime={g.updatedOn || g.publishedOn}>{formatContentDate(g.updatedOn || g.publishedOn)}</time></p>
         <nav className="guide-toc" aria-label="In this guide">
           <strong>In this guide</strong>
@@ -113,11 +115,11 @@ export default async function GuidePage({
           <h2>Make something personal.</h2>
           <p>
             Explore{" "}
-            <Link href={"/occasions/" + g.occasion}>
-              {g.occasion} song ideas
+            <Link href={g.occasion ? "/occasions/" + g.occasion : "/occasions"}>
+              {g.occasion ? `${g.occasion} song ideas` : "song ideas for different occasions"}
             </Link>
             , read <Link href="/pricing">pricing and what is included</Link>, or{" "}
-            <Link href={occasionCreateHref(g.occasion)}>start your story</Link>.
+            <Link href={createHref}>start your story</Link>.
           </p>
           <p><Link href="/#samples">Listen to original AI demo songs</Link> · <Link href="/help#audio-preview">Free preview and saved-order help</Link></p>
           <h3>Keep reading</h3>
