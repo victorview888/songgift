@@ -16,13 +16,21 @@ export const guides: Guide[] = [
     slug: "turn-memories-into-a-song",
     title: "How to turn a memory into a song",
     description:
-      "Start with a shared moment, one vivid detail and what you want to say. Use an example story brief to prepare your own personalized song.",
+      "Turn a real memory into a personalized song. Use a sample story brief, then start with a free lyric draft you can review and edit.",
     category: "Writing your story",
     minutes: 5,
     publishedOn: "2026-11-13",
-    updatedOn: "2026-11-30",
+    updatedOn: "2026-12-21",
     occasion: "birthday",
     sections: [
+      {
+        title: "Start with one memory",
+        paragraphs: [
+          "Pick one moment and say who it is about. Include a detail you can picture, like a familiar phrase, a place or something they did.",
+          "Write what you want them to hear and choose a mood for the song. Start with a free lyric draft, check names and story details, and save your edits before creating the music.",
+        ],
+        examples: [{ href: "/create", label: "Start your free lyric draft" }],
+      },
       {
         title: "Choose one feeling to leave behind",
         paragraphs: [
