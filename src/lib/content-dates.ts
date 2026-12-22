@@ -5,7 +5,7 @@ import { occasionSlugs } from "./occasions";
 // Never use request/build time to make unchanged pages appear freshly edited.
 const modified = new Map<string, string>([
   ["/", "2026-12-08"],
-  ["/guides", "2026-12-21"],
+  ["/guides", "2026-12-22"],
   ["/create", "2026-11-30"],
   ["/pricing", "2026-11-30"],
   ["/help", "2026-11-30"],

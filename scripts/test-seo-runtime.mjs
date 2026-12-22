@@ -13,7 +13,7 @@ const expectedPrice = process.env.SONGGIFT_SEO_EXPECTED_PRICE || '9.99';
 assert.match(expectedPrice, /^\d+\.\d{2}$/);
 const existingGuides = ['/guides/turn-memories-into-a-song', '/guides/review-lyrics-before-music', '/guides/give-a-personal-song-gift'];
 const newGuides = ['/guides/choose-a-song-style', '/guides/preview-a-personalized-song'];
-const guideUpdate = '2026-12-21';
+const guideUpdate = '2026-12-22';
 const publicPaths = ['/', '/guides', ...existingGuides, ...newGuides, '/create', '/pricing', '/occasions', '/help',
   ...['terms', 'privacy', 'content-standards', 'refunds', 'audio-storage'].map(slug => '/policies/' + slug),
   ...['birthday', 'wedding', 'anniversary', 'family', 'pet', 'memorial', 'christmas', 'christmas-eve', 'new-year'].map(slug => '/occasions/' + slug)];
@@ -188,7 +188,7 @@ try {
     assert.equal(article.publisher['@id'], organization['@id']);
     assert.equal(article.datePublished, existingGuides.includes(path) ? '2026-11-13' : guideUpdate);
     assert.equal(article.dateModified, guideUpdate);
-    assert.ok(doc.times.some(time => time.date === guideUpdate && time.text === '21 December 2026'));
+    assert.ok(doc.times.some(time => time.date === guideUpdate && time.text === '22 December 2026'));
   }
   const styleGuide = pages.get('/guides/choose-a-song-style');
   const previewGuide = pages.get('/guides/preview-a-personalized-song');

@@ -26,7 +26,7 @@ export const guides: Guide[] = [
     category: "Writing your story",
     minutes: 5,
     publishedOn: "2026-11-13",
-    updatedOn: "2026-12-21",
+    updatedOn: "2026-12-22",
     startLabel: "Start your free lyric draft",
     sections: [
       {
@@ -102,7 +102,7 @@ export const guides: Guide[] = [
       "Choose a mood and music direction for your custom song, with ideas for a quiet thank-you, an anniversary or a celebration.",
     category: "Choosing the sound",
     minutes: 3,
-    publishedOn: "2026-12-21",
+    publishedOn: "2026-12-22",
     startLabel: "Start your free lyric draft",
     sections: [
       {
@@ -154,7 +154,7 @@ export const guides: Guide[] = [
     category: "Review and preparation",
     minutes: 5,
     publishedOn: "2026-11-13",
-    updatedOn: "2026-12-21",
+    updatedOn: "2026-12-22",
     occasion: "anniversary",
     example: {
       heading: "Replace an invented detail with your actual memory",
@@ -235,7 +235,7 @@ export const guides: Guide[] = [
       "Compare public demos, your free lyric draft and an available audio preview. Know what to check before paying for the full song.",
     category: "Previewing your song",
     minutes: 3,
-    publishedOn: "2026-12-21",
+    publishedOn: "2026-12-22",
     startLabel: "Start your free lyric draft",
     sections: [
       {
@@ -293,7 +293,7 @@ export const guides: Guide[] = [
     category: "Giving your song",
     minutes: 5,
     publishedOn: "2026-11-13",
-    updatedOn: "2026-12-21",
+    updatedOn: "2026-12-22",
     occasion: "wedding",
     sections: [
       {
