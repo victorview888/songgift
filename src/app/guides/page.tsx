@@ -4,7 +4,7 @@ import { publicPageMetadata } from "@/lib/seo";
 import { guides } from "@/lib/guides";
 export const metadata = publicPageMetadata(
   "Personal Song Gift Guides | songforalways",
-  "Practical guides to writing your story, reviewing lyrics and giving a personal song gift.",
+  "Make a personalized song from your memories. Learn how to choose a style, review lyrics, preview a recording and share the finished gift.",
   "/guides",
 );
 export default function Guides() {
@@ -12,9 +12,8 @@ export default function Guides() {
     <main className="form-page">
       <AccountHeader />
       <section className="guide-hub">
-        <p className="section-kicker">Small details, meaningful songs</p>
-        <h1>Make your story sing.</h1>
-        <p>Start with a real memory, check the words before recording, and give the finished song in a way that suits the person. These guides follow the steps you will use in songforalways, from saving lyrics to testing a private listening link.</p>
+        <h1>Personalized song gift guides</h1>
+        <p>Start with a memory and choose a sound. Then review your lyrics, find out what you can hear before paying, and share the finished song. Pick the guide that matches where you are now.</p>
         <div className="guide-grid">
           {guides.map((g) => (
             <article key={g.slug}>

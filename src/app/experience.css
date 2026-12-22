@@ -357,6 +357,13 @@ h1, h2, h3 { overflow-wrap: anywhere; }
   scroll-margin-top: 30px;
   margin: 45px 0;
 }
+.guide-checklist {
+  list-style: disc;
+  padding-inline-start: 1.4rem;
+  margin: 16px 0;
+  color: #3b5145;
+}
+.guide-checklist li + li { margin-top: 8px; }
 .guide-article h2 {
   font-size: 28px;
   line-height: 1.3;

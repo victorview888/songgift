@@ -90,6 +90,9 @@ export default async function GuidePage({
             {s.paragraphs.map((p) => (
               <p key={p}>{p}</p>
             ))}
+            {s.checklist && <ul className="guide-checklist">{s.checklist.map(item => (
+              <li key={item}>{item}</li>
+            ))}</ul>}
             {s.examples && <ul>{s.examples.map(example => (
               <li key={example.href}><Link className="text-link" href={example.href}>{example.label}</Link></li>
             ))}</ul>}
